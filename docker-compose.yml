@@ -1,0 +1,31 @@
+version: '3.8'
+
+services:
+  myhotel-db:
+    image: postgres:15-alpine
+    container_name: hotel_postgres
+    environment:
+      - POSTGRES_USER=sonik
+      - POSTGRES_PASSWORD=1234
+      - POSTGRES_DB=Hotel_DockerDB
+    ports:
+      - "5433:5433"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  myhotel-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: hotel_api
+    ports:
+      - "5080:8080"
+    depends_on:
+      - myhotel-db
+    environment:
+      # Рядок підключення для Postgres
+      # Host=myhotel-db (ім'я контейнера)
+      - ConnectionStrings__DefaultConnection=Host=myhotel-db;Port=5432;Database=Hotel_DockerDB;Username=sonik;Password=1234
+    
+volumes:
+  postgres_data:
